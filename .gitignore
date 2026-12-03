@@ -1,0 +1,8 @@
+slide_extracts/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+img_manifest.json
+build_notes.py
+build_revision_notes.py

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI for Time Series - Revision Artifact</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #151c34;
+      --soft: #202a4b;
+      --text: #e6ebff;
+      --muted: #a9b3d9;
+      --accent: #7ea2ff;
+      --ok: #39d98a;
+      --bad: #ff6b6b;
+      --warn: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172348, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .hero {
+      background: linear-gradient(135deg, #273b7a, #19264f);
+      border: 1px solid #34487e;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    .muted { color: var(--muted); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      border: 1px solid #394f8b;
+      background: #1a2752;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    .tab.active { background: #29408a; border-color: #6a8eff; }
+    .panel {
+      background: color-mix(in srgb, var(--panel), black 8%);
+      border: 1px solid #2e3b69;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--soft);
+      border: 1px solid #32457f;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .btn {
+      border: 1px solid #4c67b3;
+      background: #23356b;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.good { background: #184d35; border-color: #2ea16e; }
+    .btn.bad { background: #5a2323; border-color: #ad4545; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .hidden { display: none; }
+    .flash {
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .q {
+      background: #1d2a54;
+      border: 1px solid #38508e;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+    }
+    .stat { font-weight: 600; }
+    .ok { color: var(--ok); }
+    .badtxt { color: var(--bad); }
+    .tag {
+      display: inline-block;
+      border: 1px solid #425ea7;
+      background: #1a2b5c;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.82rem;
+      margin-right: 6px;
+    }
+    code {
+      background: #1b264d;
+      border: 1px solid #304480;
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .week-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+    .week-tab {
+      border: 1px solid #3b528f;
+      background: #18264f;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .week-tab.active {
+      background: #3557b5;
+      border-color: #8eafff;
+    }
+    .notes {
+      background: #171f3d;
+      border: 1px solid #314578;
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-height: 75vh;
+      overflow: auto;
+    }
+    .notes h2 { margin: 0 0 4px; font-size: 1.15rem; }
+    .notes h3 {
+      margin: 16px 0 6px;
+      font-size: 1rem;
+      color: #b8cbff;
+      border-bottom: 1px solid #2e3f6e;
+      padding-bottom: 4px;
+    }
+    .notes ul { margin: 0 0 8px 18px; padding: 0; }
+    .notes li { margin: 4px 0; }
+    .notes p {
+      margin: 4px 0 10px;
+      max-width: 72ch;
+      line-height: 1.55;
+    }
+    .notes li {
+      max-width: 72ch;
+      line-height: 1.5;
+    }
+    .notes .week-sub { color: var(--muted); margin-bottom: 10px; }
+    .notes .callout {
+      background: #22315f;
+      border: 1px solid #3d5698;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 12px;
+      color: #d7e2ff;
+    }
+    .notes .formula-box {
+      background: #1a274c;
+      border: 1px solid #3d5698;
+      border-left: 3px solid #7ea2ff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0 14px;
+      max-width: 72ch;
+    }
+    .notes .formula-box p { margin: 6px 0; }
+    .notes .diagram {
+      background: #121a33;
+      border: 1px solid #3a5088;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0 14px;
+      max-width: 72ch;
+    }
+    .notes .diagram-title {
+      color: #b8cbff;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .notes .diagram pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+      color: #dce6ff;
+      line-height: 1.45;
+    }
+    .notes ol { margin: 0 0 8px 20px; padding: 0; }
+    .notes ol li { margin: 4px 0; max-width: 72ch; }
+    .notes table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 0.92rem;
+    }
+    .notes th, .notes td {
+      border: 1px solid #35497f;
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .notes th { background: #1f2d58; color: #cfe0ff; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="notes.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>AI for Time Series - Exam Revision Artifact</h1>
+      <p class="muted">
+        Built from your module's slides + quizzes. Use this for fast recall, exam-style explanations, and MCQ drills.
+      </p>
+      <div class="row">
+        <span class="tag">Stationarity</span>
+        <span class="tag">ED vs DTW</span>
+        <span class="tag">Evaluation & Leakage</span>
+        <span class="tag">ROCKET vs CNN</span>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="flashcards">Flashcards</button>
+      <button class="tab" data-tab="quiz">MCQ Quiz</button>
+      <button class="tab" data-tab="exam">Exam Practice</button>
+    </div>
+
+    <section class="panel" id="overview">
+      <h2>Slide Notes by Week</h2>
+      <p class="muted">Click a week tab to revise everything covered in that week’s slides.</p>
+      <div class="week-tabs" id="weekTabs"></div>
+      <div class="notes" id="weekNotes"></div>
+    </section>
+
+    <section class="panel hidden" id="flashcards">
+      <h2>Flashcards</h2>
+      <div class="card flash">
+        <div class="muted" id="fcMeta"></div>
+        <div class="stat" id="fcFront"></div>
+        <div id="fcBack" class="hidden"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="showAnswer">Show/Hide Answer</button>
+        <button class="btn" id="prevCard">Prev</button>
+        <button class="btn" id="nextCard">Next</button>
+        <button class="btn" id="shuffleCards">Shuffle</button>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="quiz">
+      <h2>MCQ Quiz</h2>
+      <p class="muted">Pick an answer, then check feedback. Built from your week quizzes + exam themes.</p>
+      <div id="quizBox"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="newQuiz">New 10-Question Set</button>
+        <span class="stat" id="quizScore"></span>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="exam">
+      <h2>Exam Practice Prompts</h2>
+      <div class="card">
+        <p><strong>Method:</strong> 4 minutes per short Q, 9-11 minutes per long Q. Write in this order: claim -> mechanism -> concrete example -> caveat.</p>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div class="card">
+          <h3>Q1 drill</h3>
+          <p>Explain why differencing changed ADF p from 0.08 to 0.01, and link to ridge regression assumptions.</p>
+        </div>
+        <div class="card">
+          <h3>Q2 drill</h3>
+          <p>Design a leakage-free split for overlapping windows across multiple robots and months.</p>
+        </div>
+        <div class="card">
+          <h3>Q3 drill</h3>
+          <p>Argue ROCKET vs CNN under strict compute and deadline constraints for 100k multivariate samples.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <h3>Answer Structure Template</h3>
+        <p><code>Definition -> Why it matters -> Evidence/complexity -> Practical recommendation</code></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const panels = ["overview", "flashcards", "quiz", "exam"];
+    tabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        panels.forEach(id => document.getElementById(id).classList.toggle("hidden", id !== target));
+      });
+    });
+
+    const weekTabs = document.getElementById("weekTabs");
+    const weekNotes = document.getElementById("weekNotes");
+    function showWeek(id) {
+      const week = (window.WEEK_NOTES || []).find(w => w.id === id) || window.WEEK_NOTES[0];
+      if (!week) {
+        weekNotes.innerHTML = "<p>Notes failed to load. Refresh the page.</p>";
+        return;
+      }
+      weekTabs.querySelectorAll(".week-tab").forEach(b => b.classList.toggle("active", b.dataset.week === week.id));
+      weekNotes.innerHTML = `
+        <h2>${week.label}: ${week.title}</h2>
+        <div class="week-sub">Study notes rewritten from the slides — structured for revision, with proper math notation.</div>
+        ${week.html}`;
+      if (window.renderMathInElement) {
+        renderMathInElement(weekNotes, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+    (window.WEEK_NOTES || []).forEach((w, i) => {
+      const b = document.createElement("button");
+      b.className = "week-tab" + (i === 0 ? " active" : "");
+      b.dataset.week = w.id;
+      b.textContent = w.label;
+      b.onclick = () => showWeek(w.id);
+      weekTabs.appendChild(b);
+    });
+    showWeek((window.WEEK_NOTES && window.WEEK_NOTES[0] && window.WEEK_NOTES[0].id) || "w1");
+    // KaTeX scripts are deferred; re-render once ready so formulas aren't plain text on first paint.
+    window.addEventListener("load", () => {
+      const active = document.querySelector(".week-tab.active");
+      if (active) showWeek(active.dataset.week);
+    });
+
+    const flashcards = [
+      {q: "ADF test null hypothesis?", a: "H0: the series has a unit root (non-stationary in mean/trend)."},
+      {q: "Interpret p=0.08 then p=0.01 after differencing.", a: "0.08: fail to reject non-stationarity; 0.01: reject unit root after differencing, so evidence of stationarity."},
+      {q: "Why is ED brittle for time series?", a: "Lock-step index matching penalizes even small time shifts/warps of same shape."},
+      {q: "When does DTW help most?", a: "When patterns are similar in shape but shifted/stretched in time."},
+      {q: "CD diagram clique line means?", a: "Connected methods are not significantly different under chosen post-hoc test and alpha."},
+      {q: "ROCKET PPV feature?", a: "Proportion of activation values > 0. Captures prevalence/frequency of motif occurrence."},
+      {q: "Dilation receptive field formula?", a: "R = 1 + (k - 1) * d. Larger d sees wider context with same parameter count."},
+      {q: "Why can 99.8% be fake in smart factory example?", a: "Overlap + robot leakage make train/test too similar; model memorizes entity artifacts."},
+      {q: "At 0.1% positives, why not accuracy?", a: "Always-negative baseline can score ~99.9% while missing all failures."},
+      {q: "ROCKET vs CNN under limited compute?", a: "ROCKET usually better default: fast CPU training, minimal tuning, strong benchmark accuracy."}
+    ];
+
+    let fcIdx = 0;
+    const fcFront = document.getElementById("fcFront");
+    const fcBack = document.getElementById("fcBack");
+    const fcMeta = document.getElementById("fcMeta");
+    function renderCard() {
+      fcMeta.textContent = `Card ${fcIdx + 1} / ${flashcards.length}`;
+      fcFront.textContent = flashcards[fcIdx].q;
+      fcBack.textContent = flashcards[fcIdx].a;
+    }
+    renderCard();
+    document.getElementById("showAnswer").onclick = () => fcBack.classList.toggle("hidden");
+    document.getElementById("prevCard").onclick = () => { fcIdx = (fcIdx - 1 + flashcards.length) % flashcards.length; fcBack.classList.add("hidden"); renderCard(); };
+    document.getElementById("nextCard").onclick = () => { fcIdx = (fcIdx + 1) % flashcards.length; fcBack.classList.add("hidden"); renderCard(); };
+    document.getElementById("shuffleCards").onclick = () => {
+      for (let i = flashcards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+      }
+      fcIdx = 0;
+      fcBack.classList.add("hidden");
+      renderCard();
+    };
+
+    const bank = [
+      {q:"Random split over overlapping wearable windows mainly overstates what?", opts:["Training runtime","Generalization to unseen subject/machine","Number of channels","Class count"], ans:1, exp:"Same-entity windows leak across split, inflating unseen-entity performance."},
+      {q:"Macro-averaged metric means:", opts:["Pool all predictions first","Weight majority class more","Compute per class then average equally","Require equal class sizes"], ans:2, exp:"Macro gives equal weight to each class."},
+      {q:"TP=3, FP=1. Precision?", opts:["0.75","0.60","0.80","0.50"], ans:0, exp:"Precision = TP/(TP+FP)=3/4."},
+      {q:"TP=3, FN=1. Recall?", opts:["0.50","0.60","0.80","0.75"], ans:3, exp:"Recall = TP/(TP+FN)=3/4."},
+      {q:"In highly imbalanced rare-failure data, best statement is:", opts:["Accuracy is sufficient","Always-negative model can look great but be useless","ROC-AUC always fails","PR-AUC is irrelevant"], ans:1, exp:"Accuracy can hide total failure to detect positives."},
+      {q:"1D kernel [1,0,-1] mostly detects:", opts:["Constant plateaus","Local slope/edge changes","Season length","Class priors"], ans:1, exp:"It acts like a first-derivative style edge/slope detector."},
+      {q:"ROCKET differs from CNN because ROCKET:", opts:["Learns all kernels with backprop","Uses random kernels + linear head","Cannot handle multivariate series","Needs GPU-only training"], ans:1, exp:"ROCKET samples random kernels; only head is trained."},
+      {q:"Dilation in Conv1D does what?", opts:["Reduces channels only","Spaces taps and enlarges receptive field","Removes need for normalization","Converts to DTW"], ans:1, exp:"Dilation widens temporal coverage with same kernel size."},
+      {q:"CD diagram clique bar indicates:", opts:["Methods are tied by accuracy exactly","No significant difference under post-hoc test","Both methods are best","Same runtime"], ans:1, exp:"Connected classifiers are not significantly different."},
+      {q:"Safer anti-leakage split for factory robots is:", opts:["Random 80/20 windows","Group by robot with held-out robots and train-only preprocessing","Balance classes first globally","Fit scaler on all data"], ans:1, exp:"Group-aware split and pipeline prevent entity/preprocessing leakage."},
+      {q:"1NN-DTW inference cost grows strongly with:", opts:["Only number of classes","Series length and train set size","Kernel count in CNN","Number of test labels"], ans:1, exp:"Each query compares to many train series; DTW per pair is expensive."},
+      {q:"At 0.1% positives, better metrics include:", opts:["Accuracy + MSE","Recall and PR-AUC/F1","Only specificity","Only ROC at one threshold"], ans:1, exp:"Need positive-focused metrics under extreme imbalance."}
+    ];
+
+    let current = [];
+    let score = 0;
+    let answered = 0;
+    const quizBox = document.getElementById("quizBox");
+    const quizScore = document.getElementById("quizScore");
+
+    function sampleQuestions(n = 10) {
+      const arr = [...bank];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, n);
+    }
+
+    function renderQuiz() {
+      quizBox.innerHTML = "";
+      current.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "q";
+        div.innerHTML = `<div><strong>Q${idx+1}.</strong> ${item.q}</div>`;
+        item.opts.forEach((opt, oi) => {
+          const b = document.createElement("button");
+          b.className = "btn opt";
+          b.textContent = `${String.fromCharCode(65+oi)}. ${opt}`;
+          b.onclick = () => handleAnswer(div, item, oi, b);
+          div.appendChild(b);
+        });
+        quizBox.appendChild(div);
+      });
+      quizScore.textContent = "Score: 0 / 0";
+    }
+
+    function handleAnswer(container, item, oi, btn) {
+      const already = container.dataset.answered === "1";
+      if (already) return;
+      container.dataset.answered = "1";
+      const buttons = container.querySelectorAll("button");
+      buttons.forEach(b => b.disabled = true);
+      const ok = oi === item.ans;
+      answered += 1;
+      if (ok) {
+        score += 1;
+        btn.classList.add("good");
+      } else {
+        btn.classList.add("bad");
+        buttons[item.ans].classList.add("good");
+      }
+      const feedback = document.createElement("div");
+      feedback.style.marginTop = "8px";
+      feedback.className = ok ? "ok" : "badtxt";
+      feedback.textContent = (ok ? "Correct. " : "Not quite. ") + item.exp;
+      container.appendChild(feedback);
+      quizScore.textContent = `Score: ${score} / ${answered}`;
+    }
+
+    function resetQuiz() {
+      current = sampleQuestions(10);
+      score = 0;
+      answered = 0;
+      renderQuiz();
+    }
+    document.getElementById("newQuiz").onclick = resetQuiz;
+    resetQuiz();
+  </script>
+</body>
+</html>
